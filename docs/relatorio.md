@@ -58,9 +58,55 @@ Por outro lado, a regra de que uma expedição não pode possuir mais de uma aut
 
 ## 8. Estratégia de carregamento
 
-A configuração de carregamento foi tratada considerando que algumas associações podem representar conjuntos grandes de dados. As coleções foram configuradas com `FetchType.LAZY`, evitando que uma entidade seja acompanhada automaticamente por todo o seu grafo de relacionamentos. A mesma preocupação foi aplicada aos arquivos binários, que não precisam ser recuperados em operações que utilizam apenas os dados cadastrais. Essa decisão permite que a recuperação de informações relacionadas aconteça conforme a necessidade da operação, evitando que uma consulta simples provoque o carregamento de setores, participações, coletas, amostras ou documentos que não serão utilizados.
+As associações do modelo foram configuradas considerando quando os dados são necessários. As coleções são mantidas, em geral, com carregamento `LAZY`, evitando buscar todas as entidades relacionadas sempre que a entidade principal é consultada. Os atributos que armazenam arquivos binários, como mapas, documentos assinados e relatórios, também são configurados para carregamento sob demanda, pois nem toda consulta precisa recuperar esses conteúdos.
 
-## 9. Considerações finais
+Quando uma consulta precisa dos dados associados, a estratégia de carregamento pode ser definida especificamente para ela, por meio de recursos como `JOIN FETCH` ou projeções DTO. Essa decisão deve levar em conta os dados efetivamente utilizados: carregar associações antecipadamente pode evitar consultas adicionais, mas também pode aumentar o volume de dados retornados. Por outro lado, acessar associações `LAZY` repetidamente durante a iteração de uma lista pode provocar o problema de N+1 selects. Portanto, o plano de carregamento deve ser adequado a cada caso de uso.
+
+## 9. Carregamento das associações e problema N+1
+
+Como já dito, grande parte das associações foram mapeadas com `LAZY` para que os dados relacionados sejam carregados apenas quando necessários. Em consultas que percorrem listas, porém, acessar essas associações item por item pode gerar várias consultas adicionais — o problema conhecido como *N+1 selects*. Isso merece atenção em `listarDetalhesExpedicao`, que percorre as participações e acessa o nome de cada pessoa, e em `listarColetasExpedicao`, que percorre as coletas e consulta o pesquisador e o setor de cada uma. 
+```
+// listarDetalhesExpedicao
+SELECT e
+FROM Expedicao e
+LEFT JOIN FETCH e.participacoes p
+LEFT JOIN FETCH p.pessoa pe
+WHERE e.id = :idExpedicao
+```
+
+```
+// listarColetasExpedicao
+SELECT e
+FROM Expedicao e
+LEFT JOIN FETCH e.coletas c
+LEFT JOIN FETCH c.pesquisador
+LEFT JOIN FETCH c.setorPesquisa
+WHERE e.id = :idExpedicao
+```
+
+Outras consultas do projeto já adotam estratégias para evitar trabalho desnecessário. Em `listarExpedicoesPorPeriodo`, a projeção `ExpedicaoResumoDTO` retorna apenas os campos usados na listagem, incluindo o nome da caverna, sem carregar a entidade `Expedicao` completa. 
+```
+SELECT new br.edu.ifpb.es.pweb3.models.ExpedicaoResumoDTO(
+    e.codExpedicao, e.titulo, c.nomeOficial, e.dataPrevistaInicio, e.situacao
+)
+FROM Expedicao e
+JOIN e.caverna c
+WHERE e.dataPrevistaInicio >= :inicio
+    AND e.dataPrevistaTermino <= :fim
+    AND e.situacao = :sit
+```
+
+Em `listarAmostrasColeta`, o `LEFT JOIN FETCH c.amostras` carrega a coleção de amostras junto com a coleta, evitando uma consulta posterior apenas para inicializar essa coleção.
+```
+SELECT c
+FROM Coleta c
+LEFT JOIN FETCH c.amostras a
+WHERE c.id = :idColeta
+```
+
+Para a listagem de coletas, caso a inspeção do SQL indique consultas repetidas para obter o pesquisador e o setor, uma alternativa é retornar diretamente os três dados exibidos — descrição do ponto, nome do pesquisador e denominação do setor — por meio de uma projeção, utilizando `JOIN` comuns na mesma consulta. Assim, não é necessário carregar as entidades completas e navegar depois pelas associações. Quando a operação realmente precisa de uma coleção de entidades, pode-se definir um plano de carregamento específico para ela. É preferível fazer isso conforme a necessidade de cada consulta, em vez de mudar os relacionamentos para `EAGER` ou tentar carregar várias coleções de uma só vez, o que pode multiplicar as linhas retornadas.
+
+## 10. Considerações finais
 
 As principais decisões de persistência buscaram diferenciar estruturas que possuem identidade e ciclo de vida próprios de estruturas que funcionam apenas como valores pertencentes a outras entidades. Essa distinção orientou principalmente o uso de entidades associativas, objetos incorporáveis e relacionamentos com dependência de ciclo de vida.
 
