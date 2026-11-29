@@ -22,8 +22,6 @@ export DB_USERNAME='postgres'
 export DB_PASSWORD='sua_senha'
 ```
 
-A aplicação não cria o banco. A propriedade `spring.jpa.hibernate.ddl-auto=validate` faz o Hibernate validar o mapeamento das entidades em relação ao esquema existente, sem criar, alterar ou remover tabelas. Caso a validação falhe, é necessário verificar a compatibilidade entre o esquema do PostgreSQL e os mapeamentos JPA antes de mudar essa estratégia.
-
 ## Executar
 
 Na raiz do projeto:
