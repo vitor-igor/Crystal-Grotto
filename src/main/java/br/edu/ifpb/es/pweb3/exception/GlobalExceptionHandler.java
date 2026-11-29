@@ -1,0 +1,127 @@
+package br.edu.ifpb.es.pweb3.exception;
+
+import java.time.Instant;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import br.edu.ifpb.es.pweb3.dto.ApiErrorResponse;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(RecursoNaoEncontradoException.class)
+    public ResponseEntity<ApiErrorResponse> tratarNaoEncontrado(
+        RecursoNaoEncontradoException exception,
+        HttpServletRequest request
+    ) {
+        return criarResposta(
+            HttpStatus.NOT_FOUND,
+            exception.getMessage(),
+            request.getRequestURI(),
+            Map.of()
+        );
+    }
+
+    @ExceptionHandler({
+        RecursoDuplicadoException.class,
+        DataIntegrityViolationException.class
+    })
+    public ResponseEntity<ApiErrorResponse> tratarConflito(
+        Exception exception,
+        HttpServletRequest request
+    ) {
+        String mensagem = exception instanceof RecursoDuplicadoException
+            ? exception.getMessage()
+            : "A operação não pôde ser realizada devido a uma restrição de integridade.";
+
+        return criarResposta(
+            HttpStatus.CONFLICT,
+            mensagem,
+            request.getRequestURI(),
+            Map.of()
+        );
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiErrorResponse> tratarValidacao(
+        MethodArgumentNotValidException exception,
+        HttpServletRequest request
+    ) {
+        Map<String, String> erros = exception.getBindingResult()
+            .getFieldErrors()
+            .stream()
+            .collect(Collectors.toMap(
+                erro -> erro.getField(),
+                erro -> erro.getDefaultMessage(),
+                (mensagemExistente, novaMensagem) -> mensagemExistente
+            ));
+
+        return criarResposta(
+            HttpStatus.BAD_REQUEST,
+            "Um ou mais campos apresentam valores inválidos.",
+            request.getRequestURI(),
+            erros
+        );
+    }
+
+    @ExceptionHandler({
+        IllegalArgumentException.class,
+        HttpMessageNotReadableException.class
+    })
+    public ResponseEntity<ApiErrorResponse> tratarRequisicaoInvalida(
+        Exception exception,
+        HttpServletRequest request
+    ) {
+        String mensagem = exception instanceof IllegalArgumentException
+            ? exception.getMessage()
+            : "O corpo da requisição possui formato ou conteúdo inválido.";
+
+        return criarResposta(
+            HttpStatus.BAD_REQUEST,
+            mensagem,
+            request.getRequestURI(),
+            Map.of()
+        );
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiErrorResponse> tratarErroInterno(
+        Exception exception,
+        HttpServletRequest request
+    ) {
+        return criarResposta(
+            HttpStatus.INTERNAL_SERVER_ERROR,
+            "Ocorreu um erro interno ao processar a requisição.",
+            request.getRequestURI(),
+            Map.of()
+        );
+    }
+
+    private ResponseEntity<ApiErrorResponse> criarResposta(
+        HttpStatus status,
+        String mensagem,
+        String caminho,
+        Map<String, String> erros
+    ) {
+        ApiErrorResponse resposta = new ApiErrorResponse(
+            Instant.now(),
+            status.value(),
+            mensagem,
+            caminho,
+            erros
+        );
+
+        return ResponseEntity.status(status).body(resposta);
+    }
+
+}
