@@ -5,8 +5,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import br.edu.ifpb.es.pweb3.models.Caverna;
-import br.edu.ifpb.es.pweb3.models.CoordenadaGeografica;
+import br.edu.ifpb.es.pweb3.model.Caverna;
+import br.edu.ifpb.es.pweb3.model.CoordenadaGeografica;
 import jakarta.persistence.EntityManager;
 
 public final class CavernaSeed {

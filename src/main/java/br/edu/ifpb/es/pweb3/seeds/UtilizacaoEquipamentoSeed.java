@@ -5,11 +5,11 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import br.edu.ifpb.es.pweb3.models.Equipamento;
-import br.edu.ifpb.es.pweb3.models.Expedicao;
-import br.edu.ifpb.es.pweb3.models.Pessoa;
-import br.edu.ifpb.es.pweb3.models.UtilizacaoEquipamento;
-import br.edu.ifpb.es.pweb3.models.enums.EstadoEquipamento;
+import br.edu.ifpb.es.pweb3.model.Equipamento;
+import br.edu.ifpb.es.pweb3.model.Expedicao;
+import br.edu.ifpb.es.pweb3.model.Pessoa;
+import br.edu.ifpb.es.pweb3.model.UtilizacaoEquipamento;
+import br.edu.ifpb.es.pweb3.model.enums.EstadoEquipamento;
 import jakarta.persistence.EntityManager;
 
 public final class UtilizacaoEquipamentoSeed {

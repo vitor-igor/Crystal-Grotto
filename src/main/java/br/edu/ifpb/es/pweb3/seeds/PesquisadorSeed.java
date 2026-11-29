@@ -6,10 +6,10 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-import br.edu.ifpb.es.pweb3.models.Endereco;
-import br.edu.ifpb.es.pweb3.models.Pesquisador;
-import br.edu.ifpb.es.pweb3.models.enums.SituacaoAtiva;
-import br.edu.ifpb.es.pweb3.models.enums.Titulacao;
+import br.edu.ifpb.es.pweb3.model.Endereco;
+import br.edu.ifpb.es.pweb3.model.Pesquisador;
+import br.edu.ifpb.es.pweb3.model.enums.SituacaoAtiva;
+import br.edu.ifpb.es.pweb3.model.enums.Titulacao;
 import jakarta.persistence.EntityManager;
 
 public final class PesquisadorSeed {

@@ -5,12 +5,12 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import br.edu.ifpb.es.pweb3.models.Coleta;
-import br.edu.ifpb.es.pweb3.models.Expedicao;
-import br.edu.ifpb.es.pweb3.models.Pesquisador;
-import br.edu.ifpb.es.pweb3.models.SetorPesquisa;
-import br.edu.ifpb.es.pweb3.models.enums.MetodoColeta;
-import br.edu.ifpb.es.pweb3.models.enums.SituacaoColeta;
+import br.edu.ifpb.es.pweb3.model.Coleta;
+import br.edu.ifpb.es.pweb3.model.Expedicao;
+import br.edu.ifpb.es.pweb3.model.Pesquisador;
+import br.edu.ifpb.es.pweb3.model.SetorPesquisa;
+import br.edu.ifpb.es.pweb3.model.enums.MetodoColeta;
+import br.edu.ifpb.es.pweb3.model.enums.SituacaoColeta;
 import jakarta.persistence.EntityManager;
 
 public final class ColetaSeed {

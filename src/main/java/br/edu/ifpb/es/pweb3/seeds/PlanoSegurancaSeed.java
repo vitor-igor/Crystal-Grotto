@@ -3,8 +3,8 @@ package br.edu.ifpb.es.pweb3.seeds;
 import java.util.ArrayList;
 import java.util.List;
 
-import br.edu.ifpb.es.pweb3.models.Expedicao;
-import br.edu.ifpb.es.pweb3.models.PlanoSeguranca;
+import br.edu.ifpb.es.pweb3.model.Expedicao;
+import br.edu.ifpb.es.pweb3.model.PlanoSeguranca;
 import jakarta.persistence.EntityManager;
 
 public final class PlanoSegurancaSeed {

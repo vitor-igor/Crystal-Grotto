@@ -1,61 +1,53 @@
 package br.edu.ifpb.es.pweb3.main;
 
-import jakarta.persistence.Persistence;
-
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
+import jakarta.persistence.PersistenceContext;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import br.edu.ifpb.es.pweb3.models.enums.SituacaoEquipamento;
-import br.edu.ifpb.es.pweb3.models.enums.SituacaoExpedicao;
-import br.edu.ifpb.es.pweb3.models.Amostra;
-import br.edu.ifpb.es.pweb3.models.Coleta;
-import br.edu.ifpb.es.pweb3.models.Equipamento;
-import br.edu.ifpb.es.pweb3.models.Expedicao;
-import br.edu.ifpb.es.pweb3.models.ParticipacaoExpedicao;
-import br.edu.ifpb.es.pweb3.models.ExpedicaoResumoDTO;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.NoResultException;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
-public class ExecutaConsultas {
+import br.edu.ifpb.es.pweb3.model.Amostra;
+import br.edu.ifpb.es.pweb3.model.Coleta;
+import br.edu.ifpb.es.pweb3.model.Equipamento;
+import br.edu.ifpb.es.pweb3.model.Expedicao;
+import br.edu.ifpb.es.pweb3.model.ExpedicaoResumoDTO;
+import br.edu.ifpb.es.pweb3.model.ParticipacaoExpedicao;
+import br.edu.ifpb.es.pweb3.model.enums.SituacaoEquipamento;
+import br.edu.ifpb.es.pweb3.model.enums.SituacaoExpedicao;
 
-    public static void main(String[] args) {
-        try (EntityManagerFactory emf = Persistence.createEntityManagerFactory("crystalPU");
-                EntityManager em = emf.createEntityManager();) {
-            // Listar expedições por período e situação, exibindo apenas código, título,
-            // caverna, datas e situação;
-            listarExpedicoesPorPeriodo(
-                em, 
-                LocalDateTime.of(2025, 1, 1, 0, 0), 
-                LocalDateTime.of(2027, 12, 31, 23, 59),
-                SituacaoExpedicao.PLANEJADA
-            );
+@Component
+@ConditionalOnProperty(name = "app.queries.enabled", havingValue = "true")
+public class ExecutaConsultas implements CommandLineRunner {
 
-            // Carregar os detalhes de uma expedição selecionada, incluindo participantes e
-            // seus papéis, sem buscar arquivos binários;
-            listarDetalhesExpedicao(em, 1L);
+    @PersistenceContext
+    private EntityManager em;
 
-            // Listar as coletas de uma expedição com o setor e o pesquisador responsável;
-            listarColetasExpedicao(em, 1L);
+    @Override
+    @Transactional(readOnly = true)
+    public void run(String... args) {
+        listarExpedicoesPorPeriodo(
+            em,
+            LocalDateTime.of(2025, 1, 1, 0, 0),
+            LocalDateTime.of(2027, 12, 31, 23, 59),
+            SituacaoExpedicao.PLANEJADA
+        );
 
-            // Obter as amostras de uma coleta apenas quando o usuário abrir os seus
-            // detalhes;
-            listarAmostrasColeta(em, 1L);
-
-            // Consultar equipamentos disponíveis em determinada faixa de datas sem carregar
-            // todo o histórico de movimentações;
-            listarEquipamentosDisponiveis(em, LocalDateTime.of(2026, 6, 1, 0, 0),
-                    LocalDateTime.of(2026, 6, 10, 23, 59));
-
-            // Baixar separadamente o mapa de segurança, a autorização ambiental ou o
-            // relatório final.
-            baixarMapaSeguranca(em, 1L);
-            baixarAutorizacaoAmbiental(em, 1L);
-            baixarRelatorio(em, 1L);
-
-        } catch (Exception e) {
-            System.err.println("Erro na execução das consultas: " + e.getMessage());
-        }
+        listarDetalhesExpedicao(em, 1L);
+        listarColetasExpedicao(em, 1L);
+        listarAmostrasColeta(em, 1L);
+        listarEquipamentosDisponiveis(
+            em,
+            LocalDateTime.of(2026, 6, 1, 0, 0),
+            LocalDateTime.of(2026, 6, 10, 23, 59)
+        );
+        baixarMapaSeguranca(em, 1L);
+        baixarAutorizacaoAmbiental(em, 1L);
+        baixarRelatorio(em, 1L);
     }
 
     private static void listarExpedicoesPorPeriodo(EntityManager em, LocalDateTime dataInicio, LocalDateTime dataFim, SituacaoExpedicao situacao) {

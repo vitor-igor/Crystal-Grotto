@@ -5,10 +5,10 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-import br.edu.ifpb.es.pweb3.models.Endereco;
-import br.edu.ifpb.es.pweb3.models.GuiaEspeleologia;
-import br.edu.ifpb.es.pweb3.models.enums.NivelCertificacao;
-import br.edu.ifpb.es.pweb3.models.enums.SituacaoAtiva;
+import br.edu.ifpb.es.pweb3.model.Endereco;
+import br.edu.ifpb.es.pweb3.model.GuiaEspeleologia;
+import br.edu.ifpb.es.pweb3.model.enums.NivelCertificacao;
+import br.edu.ifpb.es.pweb3.model.enums.SituacaoAtiva;
 import jakarta.persistence.EntityManager;
 
 public final class GuiaEspeleologiaSeed {

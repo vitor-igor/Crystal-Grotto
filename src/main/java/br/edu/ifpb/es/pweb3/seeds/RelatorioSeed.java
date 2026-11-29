@@ -4,9 +4,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import br.edu.ifpb.es.pweb3.models.Expedicao;
-import br.edu.ifpb.es.pweb3.models.Relatorio;
-import br.edu.ifpb.es.pweb3.models.enums.SituacaoRelatorio;
+import br.edu.ifpb.es.pweb3.model.Expedicao;
+import br.edu.ifpb.es.pweb3.model.Relatorio;
+import br.edu.ifpb.es.pweb3.model.enums.SituacaoRelatorio;
 import jakarta.persistence.EntityManager;
 
 public final class RelatorioSeed {

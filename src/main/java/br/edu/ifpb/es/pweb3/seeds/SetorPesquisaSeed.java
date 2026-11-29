@@ -4,9 +4,9 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-import br.edu.ifpb.es.pweb3.models.Caverna;
-import br.edu.ifpb.es.pweb3.models.SetorPesquisa;
-import br.edu.ifpb.es.pweb3.models.enums.NivelDificuldade;
+import br.edu.ifpb.es.pweb3.model.Caverna;
+import br.edu.ifpb.es.pweb3.model.SetorPesquisa;
+import br.edu.ifpb.es.pweb3.model.enums.NivelDificuldade;
 import jakarta.persistence.EntityManager;
 
 public final class SetorPesquisaSeed {

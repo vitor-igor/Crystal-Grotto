@@ -5,11 +5,11 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import br.edu.ifpb.es.pweb3.models.Amostra;
-import br.edu.ifpb.es.pweb3.models.Coleta;
-import br.edu.ifpb.es.pweb3.models.enums.CategoriaAmostra;
-import br.edu.ifpb.es.pweb3.models.enums.CondicaoPreservacao;
-import br.edu.ifpb.es.pweb3.models.enums.UnidadeMedida;
+import br.edu.ifpb.es.pweb3.model.Amostra;
+import br.edu.ifpb.es.pweb3.model.Coleta;
+import br.edu.ifpb.es.pweb3.model.enums.CategoriaAmostra;
+import br.edu.ifpb.es.pweb3.model.enums.CondicaoPreservacao;
+import br.edu.ifpb.es.pweb3.model.enums.UnidadeMedida;
 import jakarta.persistence.EntityManager;
 
 public final class AmostraSeed {

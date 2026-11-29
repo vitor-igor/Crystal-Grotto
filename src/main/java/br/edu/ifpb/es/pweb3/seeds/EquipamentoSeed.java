@@ -6,9 +6,9 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-import br.edu.ifpb.es.pweb3.models.Equipamento;
-import br.edu.ifpb.es.pweb3.models.enums.SituacaoEquipamento;
-import br.edu.ifpb.es.pweb3.models.enums.TipoEquipamento;
+import br.edu.ifpb.es.pweb3.model.Equipamento;
+import br.edu.ifpb.es.pweb3.model.enums.SituacaoEquipamento;
+import br.edu.ifpb.es.pweb3.model.enums.TipoEquipamento;
 import jakarta.persistence.EntityManager;
 
 public final class EquipamentoSeed {

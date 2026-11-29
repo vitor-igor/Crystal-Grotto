@@ -5,10 +5,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import br.edu.ifpb.es.pweb3.models.Expedicao;
-import br.edu.ifpb.es.pweb3.models.ParticipacaoExpedicao;
-import br.edu.ifpb.es.pweb3.models.Pessoa;
-import br.edu.ifpb.es.pweb3.models.enums.PapelExpedicao;
+import br.edu.ifpb.es.pweb3.model.Expedicao;
+import br.edu.ifpb.es.pweb3.model.ParticipacaoExpedicao;
+import br.edu.ifpb.es.pweb3.model.Pessoa;
+import br.edu.ifpb.es.pweb3.model.enums.PapelExpedicao;
 import jakarta.persistence.EntityManager;
 
 public final class ParticipacaoExpedicaoSeed {

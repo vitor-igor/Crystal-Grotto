@@ -4,9 +4,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import br.edu.ifpb.es.pweb3.models.AutorizacaoAmbiental;
-import br.edu.ifpb.es.pweb3.models.Expedicao;
-import br.edu.ifpb.es.pweb3.models.enums.SituacaoAutorizacaoAmbiental;
+import br.edu.ifpb.es.pweb3.model.AutorizacaoAmbiental;
+import br.edu.ifpb.es.pweb3.model.Expedicao;
+import br.edu.ifpb.es.pweb3.model.enums.SituacaoAutorizacaoAmbiental;
 import jakarta.persistence.EntityManager;
 
 public final class AutorizacaoAmbientalSeed {

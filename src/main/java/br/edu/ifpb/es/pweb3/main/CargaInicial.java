@@ -1,6 +1,5 @@
 package br.edu.ifpb.es.pweb3.main;
 
-import jakarta.transaction.UserTransaction;
 import br.edu.ifpb.es.pweb3.seeds.AmostraSeed;
 import br.edu.ifpb.es.pweb3.seeds.AutorizacaoAmbientalSeed;
 import br.edu.ifpb.es.pweb3.seeds.CavernaSeed;
@@ -15,54 +14,36 @@ import br.edu.ifpb.es.pweb3.seeds.RelatorioSeed;
 import br.edu.ifpb.es.pweb3.seeds.SetorPesquisaSeed;
 import br.edu.ifpb.es.pweb3.seeds.UtilizacaoEquipamentoSeed;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.Persistence;
+import jakarta.persistence.PersistenceContext;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
-public class CargaInicial {
-    public static void main(String[] args) {
-        EntityManagerFactory emf = Persistence.createEntityManagerFactory("crystalPU");
-        EntityManager em = emf.createEntityManager();
-        
-        UserTransaction tx = com.arjuna.ats.jta.UserTransaction.userTransaction();
+@Component
+@ConditionalOnProperty(name = "app.seed.enabled", havingValue = "true")
+public class CargaInicial implements CommandLineRunner {
 
-        try {
-            tx.begin();
-            em.joinTransaction();
+    @PersistenceContext
+    private EntityManager em;
 
-            PesquisadorSeed.carregar(em);
-            GuiaEspeleologiaSeed.carregar(em);
-            CavernaSeed.carregar(em);
-            SetorPesquisaSeed.carregar(em);
-            ExpedicaoSeed.carregar(em);
-            PlanoSegurancaSeed.carregar(em);
-            EquipamentoSeed.carregar(em);
-            UtilizacaoEquipamentoSeed.carregar(em);
-            ParticipacaoExpedicaoSeed.carregar(em);
-            RelatorioSeed.carregar(em);
-            ColetaSeed.carregar(em);
-            AmostraSeed.carregar(em);
-            AutorizacaoAmbientalSeed.carregar(em);
+    @Override
+    @Transactional
+    public void run(String... args) {
+        PesquisadorSeed.carregar(em);
+        GuiaEspeleologiaSeed.carregar(em);
+        CavernaSeed.carregar(em);
+        SetorPesquisaSeed.carregar(em);
+        ExpedicaoSeed.carregar(em);
+        PlanoSegurancaSeed.carregar(em);
+        EquipamentoSeed.carregar(em);
+        UtilizacaoEquipamentoSeed.carregar(em);
+        ParticipacaoExpedicaoSeed.carregar(em);
+        RelatorioSeed.carregar(em);
+        ColetaSeed.carregar(em);
+        AmostraSeed.carregar(em);
+        AutorizacaoAmbientalSeed.carregar(em);
 
-            tx.commit();
-            
-            System.out.println("Dados inseridos com sucesso!");
-        } catch (Exception e) {
-            try {
-                if (tx != null) {
-                    tx.rollback();
-                }
-            } catch (Exception rollBackException) {
-                e.addSuppressed(rollBackException);
-            }
-
-            throw new RuntimeException("Erro ao executar transação JTA: ", e);
-        } finally {
-            if (em != null && em.isOpen()) {
-                em.close();
-            }
-            if (emf != null && emf.isOpen()) {
-                emf.close();
-            }
-        }
+        System.out.println("Dados inseridos com sucesso!");
     }
 }
