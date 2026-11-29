@@ -220,7 +220,7 @@
 									"});",
 									"",
 									"if(pm.response.code === 204) {",
-									"    pm.environment.unset(\"cavernaId\");",
+									"    pm.environment.set(\"cavernaId\", null);;",
 									"}"
 								],
 								"type": "text/javascript",
@@ -396,7 +396,759 @@
 		},
 		{
 			"name": "Expedições",
-			"item": []
+			"item": [
+				{
+					"name": "Listagem",
+					"item": [
+						{
+							"name": "Listar expedições",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Listagem realizada com sucesso\", function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"const response = pm.response.json();",
+											"",
+											"pm.test(\"Resposta possui estrutura de paginação\", function () {",
+											"    pm.expect(response.content).to.be.an(\"array\");",
+											"    pm.expect(response).to.have.property(\"totalElements\");",
+											"    pm.expect(response).to.have.property(\"totalPages\");",
+											"    pm.expect(response).to.have.property(\"number\");",
+											"    pm.expect(response).to.have.property(\"size\");",
+											"});",
+											"",
+											"console.log(\"Total de expedições:\", response.totalElements);",
+											"console.log(\"Total de páginas:\", response.totalPages);",
+											"console.log(\"Página atual:\", response.number);"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/expedicoes?page=0&size=10&sortBy=id&direction=asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"expedicoes"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "10"
+										},
+										{
+											"key": "sortBy",
+											"value": "id"
+										},
+										{
+											"key": "direction",
+											"value": "asc"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Filtrar por situação",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Filtro por situação executado\", function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"const response = pm.response.json();",
+											"",
+											"const situacaoEsperada = pm.variables.replaceIn(",
+											"    pm.request.url.query.get(\"situacao\") || \"\"",
+											");",
+											"",
+											"pm.test(\"Resposta possui estrutura de paginação\", function () {",
+											"    pm.expect(response.content).to.be.an(\"array\");",
+											"    pm.expect(response).to.have.property(\"totalElements\");",
+											"});",
+											"",
+											"pm.test(\"Todas as expedições correspondem à situação solicitada\", function () {",
+											"    pm.expect(situacaoEsperada.length).to.be.greaterThan(0);",
+											"",
+											"    response.content.forEach(expedicao => {",
+											"        pm.expect(expedicao.situacao).to.eql(situacaoEsperada);",
+											"    });",
+											"});",
+											"",
+											"console.log(\"Situação pesquisada:\", situacaoEsperada);",
+											"console.log(\"Resultados encontrados:\", response.totalElements);"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "situacao",
+										"value": "PLANEJADA",
+										"type": "text"
+									},
+									{
+										"key": "page",
+										"value": "0",
+										"type": "text"
+									},
+									{
+										"key": "size",
+										"value": "10",
+										"type": "text"
+									},
+									{
+										"key": "sortBy",
+										"value": "id",
+										"type": "text"
+									},
+									{
+										"key": "direction",
+										"value": "asc",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/expedicoes?situacao=AUTORIZADA&page=0&size=10&sortBy=id&direction=asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"expedicoes"
+									],
+									"query": [
+										{
+											"key": "situacao",
+											"value": "AUTORIZADA"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "10"
+										},
+										{
+											"key": "sortBy",
+											"value": "id"
+										},
+										{
+											"key": "direction",
+											"value": "asc"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Filtrar por período",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Filtro por período executado\", function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"const response = pm.response.json();",
+											"",
+											"const dataInicio = pm.variables.replaceIn(",
+											"    pm.request.url.query.get(\"dataInicio\") || \"\"",
+											");",
+											"",
+											"const dataFim = pm.variables.replaceIn(",
+											"    pm.request.url.query.get(\"dataFim\") || \"\"",
+											");",
+											"",
+											"pm.test(\"Resposta possui estrutura de paginação\", function () {",
+											"    pm.expect(response.content).to.be.an(\"array\");",
+											"    pm.expect(response).to.have.property(\"totalElements\");",
+											"});",
+											"",
+											"pm.test(\"Todas as expedições respeitam o período\", function () {",
+											"    response.content.forEach(expedicao => {",
+											"        const data = expedicao.dataPrevistaInicio;",
+											"",
+											"        pm.expect(data >= dataInicio).to.eql(true);",
+											"        pm.expect(data <= dataFim).to.eql(true);",
+											"    });",
+											"});",
+											"",
+											"console.log(\"Período:\", dataInicio, \"até\", dataFim);",
+											"console.log(\"Resultados:\", response.totalElements);"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/expedicoes?dataInicio=2026-11-01T00:00:00&dataFim=2026-12-20T23:59:59&page=0&size=10&sortBy=dataPrevistaInicio&direction=asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"expedicoes"
+									],
+									"query": [
+										{
+											"key": "dataInicio",
+											"value": "2026-11-01T00:00:00"
+										},
+										{
+											"key": "dataFim",
+											"value": "2026-12-20T23:59:59"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "10"
+										},
+										{
+											"key": "sortBy",
+											"value": "dataPrevistaInicio"
+										},
+										{
+											"key": "direction",
+											"value": "asc"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Filtrar por orçamento",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Filtro por orçamento executado\", function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"const response = pm.response.json();",
+											"",
+											"const orcamentoMinimo = Number(",
+											"    pm.variables.replaceIn(",
+											"        pm.request.url.query.get(\"orcamentoMinimo\")",
+											"    )",
+											");",
+											"",
+											"pm.test(\"Resposta possui estrutura de paginação\", function () {",
+											"    pm.expect(response.content).to.be.an(\"array\");",
+											"    pm.expect(response).to.have.property(\"totalElements\");",
+											"});",
+											"",
+											"pm.test(\"Todas as expedições respeitam o orçamento mínimo\", function () {",
+											"    response.content.forEach(expedicao => {",
+											"        pm.expect(Number(expedicao.orcamentoAprovado))",
+											"            .to.be.at.least(orcamentoMinimo);",
+											"    });",
+											"});",
+											"",
+											"console.log(\"Orçamento mínimo:\", orcamentoMinimo);",
+											"console.log(\"Resultados:\", response.totalElements);"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/expedicoes?orcamentoMinimo=20000&page=0&size=10&sortBy=id&direction=asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"expedicoes"
+									],
+									"query": [
+										{
+											"key": "orcamentoMinimo",
+											"value": "20000"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "10"
+										},
+										{
+											"key": "sortBy",
+											"value": "id"
+										},
+										{
+											"key": "direction",
+											"value": "asc"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Filtrar por caverna",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Filtro por caverna executado\", function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"const response = pm.response.json();",
+											"",
+											"const cavernaId = Number(",
+											"    pm.variables.replaceIn(",
+											"        pm.request.url.query.get(\"cavernaId\")",
+											"    )",
+											");",
+											"",
+											"pm.test(\"Resposta possui estrutura de paginação\", function () {",
+											"    pm.expect(response.content).to.be.an(\"array\");",
+											"    pm.expect(response).to.have.property(\"totalElements\");",
+											"});",
+											"",
+											"pm.test(\"Todas as expedições pertencem à caverna solicitada\", function () {",
+											"    response.content.forEach(expedicao => {",
+											"        pm.expect(expedicao.caverna.id).to.eql(cavernaId);",
+											"    });",
+											"});",
+											"",
+											"console.log(\"Caverna pesquisada:\", cavernaId);",
+											"console.log(\"Resultados:\", response.totalElements);"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/expedicoes?cavernaId={{cavernaIdExpedicao}}&page=0&size=10&sortBy=id&direction=asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"expedicoes"
+									],
+									"query": [
+										{
+											"key": "cavernaId",
+											"value": "{{cavernaIdExpedicao}}"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "10"
+										},
+										{
+											"key": "sortBy",
+											"value": "id"
+										},
+										{
+											"key": "direction",
+											"value": "asc"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Combinar filtros",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Consulta com filtros combinados executada\", function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"const response = pm.response.json();",
+											"",
+											"function obterParametro(nome) {",
+											"    return pm.variables.replaceIn(",
+											"        pm.request.url.query.get(nome) || \"\"",
+											"    );",
+											"}",
+											"",
+											"const situacao = obterParametro(\"situacao\");",
+											"const dataInicio = obterParametro(\"dataInicio\");",
+											"const dataFim = obterParametro(\"dataFim\");",
+											"const orcamentoMinimo = Number(obterParametro(\"orcamentoMinimo\"));",
+											"const cavernaId = Number(obterParametro(\"cavernaId\"));",
+											"",
+											"pm.test(\"Expedição de teste foi encontrada\", function () {",
+											"    pm.expect(response.content.length).to.be.greaterThan(0);",
+											"});",
+											"",
+											"pm.test(\"Todos os resultados respeitam os filtros\", function () {",
+											"    response.content.forEach(expedicao => {",
+											"",
+											"        pm.expect(expedicao.situacao).to.eql(situacao);",
+											"",
+											"        pm.expect(expedicao.dataPrevistaInicio >= dataInicio).to.eql(true);",
+											"        pm.expect(expedicao.dataPrevistaInicio <= dataFim).to.eql(true);",
+											"",
+											"        pm.expect(Number(expedicao.orcamentoAprovado))",
+											"            .to.be.at.least(orcamentoMinimo);",
+											"",
+											"        pm.expect(expedicao.caverna.id).to.eql(cavernaId);",
+											"    });",
+											"});",
+											"",
+											"console.log(\"Total de expedições:\", response.totalElements);"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/expedicoes?situacao=PLANEJADA&dataInicio=2026-11-01T00:00:00&dataFim=2026-12-20T23:59:59&orcamentoMinimo=17000&cavernaId={{cavernaIdExpedicao}}&page=0&size=10&sortBy=id&direction=asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"expedicoes"
+									],
+									"query": [
+										{
+											"key": "situacao",
+											"value": "PLANEJADA"
+										},
+										{
+											"key": "dataInicio",
+											"value": "2026-11-01T00:00:00"
+										},
+										{
+											"key": "dataFim",
+											"value": "2026-12-20T23:59:59"
+										},
+										{
+											"key": "orcamentoMinimo",
+											"value": "17000"
+										},
+										{
+											"key": "cavernaId",
+											"value": "{{cavernaIdExpedicao}}"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "10"
+										},
+										{
+											"key": "sortBy",
+											"value": "id"
+										},
+										{
+											"key": "direction",
+											"value": "asc"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Cadastrar expedição",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Expedição cadastrada com sucesso\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"const response = pm.response.json();",
+									"",
+									"pm.test(\"Resposta contém o cabeçalho Location\", function () {",
+									"    pm.expect(pm.response.headers.get(\"Location\")).to.exist;",
+									"});",
+									"",
+									"pm.test(\"Expedição possui identificador\", function () {",
+									"    pm.expect(response.id).to.exist;",
+									"});",
+									"",
+									"pm.test(\"Plano de segurança possui mapa disponível\", function () {",
+									"    pm.expect(response.planoSeguranca.mapaRotaDisponivel).to.eql(true);",
+									"});",
+									"",
+									"if(response.id) {",
+									"    pm.environment.set(\"expedicaoId\", response.id);",
+									"",
+									"    console.log(\"ID da expedição cadastrada:\", response.id);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "expedicao",
+									"value": "{\n    \"codExpedicao\": 9900001,\n    \"titulo\": \"Expedição de Teste Postman\",\n    \"objetivo\": \"Realizar levantamento geológico e topográfico de uma caverna.\",\n    \"dataPrevistaInicio\": \"2026-12-10T08:00:00\",\n    \"dataPrevistaTermino\": \"2026-12-12T18:00:00\",\n    \"orcamentoAprovado\": 12000.00,\n    \"custoRealizado\": null,\n    \"qtdMaximaParticipantes\": 8,\n    \"situacao\": \"PLANEJADA\",\n    \"cancelamentoEmergencial\": false,\n    \"cavernaId\": {{cavernaIdExpedicao}},\n    \"planoSeguranca\": {\n        \"procedimentosEvacuacao\": [\n            \"Interromper as atividades e comunicar a equipe externa.\",\n            \"Seguir a rota de evacuação sinalizada.\",\n            \"Realizar a conferência dos participantes no ponto de encontro.\"\n        ],\n        \"pontoExternoEncontro\": \"Entrada principal da caverna\",\n        \"tempoMaximoSemComunicacao\": 30,\n        \"telefoneEmergencia\": \"(83) 3333-0000\",\n        \"necessitaEquipeMedica\": false\n    }\n}",
+									"contentType": "application/json",
+									"type": "text"
+								},
+								{
+									"key": "mapaRota",
+									"contentType": "application/pdf",
+									"description": "É preciso alterar esse campo para um caminho válido no computador em uso.",
+									"type": "file",
+									"src": "postman-cloud:///1f1ec310-e69e-4690-9a53-1176d24f92ff"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/expedicoes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"expedicoes"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Consultar expedição",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Consulta realizada com sucesso\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const response = pm.response.json();",
+									"",
+									"pm.test(\"Expedição possui o ID esperado\", function () {",
+									"    pm.expect(Number(response.id)).to.eql(",
+									"        Number(pm.environment.get(\"expedicaoId\"))",
+									"    );",
+									"});",
+									"",
+									"pm.test(\"Expedição possui caverna associada\", function () {",
+									"    pm.expect(response.caverna).to.exist;",
+									"    pm.expect(response.caverna.id).to.exist;",
+									"});",
+									"",
+									"pm.test(\"Expedição possui plano de segurança\", function () {",
+									"    pm.expect(response.planoSeguranca).to.exist;",
+									"});",
+									"",
+									"pm.test(\"Mapa de rota está disponível\", function () {",
+									"    pm.expect(response.planoSeguranca.mapaRotaDisponivel).to.eql(true);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/expedicoes/{{expedicaoId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"expedicoes",
+								"{{expedicaoId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Atualizar expedição",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Expedição atualizada com sucesso\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const response = pm.response.json();",
+									"",
+									"pm.test(\"Título atualizado\", function () {",
+									"    pm.expect(response.titulo).to.eql(",
+									"        \"Expedição de Teste Postman - Atualizada\"",
+									"    );",
+									"});",
+									"",
+									"pm.test(\"Orçamento atualizado\", function () {",
+									"    pm.expect(response.orcamentoAprovado).to.eql(17000);",
+									"});",
+									"",
+									"pm.test(\"Mapa de rota continua disponível\", function () {",
+									"    pm.expect(response.planoSeguranca.mapaRotaDisponivel).to.eql(true);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "expedicao",
+									"value": "{\n    \"codExpedicao\": 9900001,\n    \"titulo\": \"Expedição de Teste Postman - Atualizada\",\n    \"objetivo\": \"Realizar levantamento geológico, topográfico e documentação das formações da caverna.\",\n    \"dataPrevistaInicio\": \"2026-12-10T08:00:00\",\n    \"dataPrevistaTermino\": \"2026-12-12T18:00:00\",\n    \"orcamentoAprovado\": 17000.00,\n    \"custoRealizado\": null,\n    \"qtdMaximaParticipantes\": 8,\n    \"situacao\": \"PLANEJADA\",\n    \"cancelamentoEmergencial\": false,\n    \"cavernaId\": {{cavernaIdExpedicao}},\n    \"planoSeguranca\": {\n        \"procedimentosEvacuacao\": [\n            \"Interromper as atividades e comunicar a equipe externa.\",\n            \"Seguir a rota de evacuação sinalizada.\",\n            \"Realizar a conferência dos participantes no ponto de encontro.\"\n        ],\n        \"pontoExternoEncontro\": \"Entrada principal da caverna\",\n        \"tempoMaximoSemComunicacao\": 30,\n        \"telefoneEmergencia\": \"(83) 3333-0000\",\n        \"necessitaEquipeMedica\": false\n    }\n}",
+									"contentType": "application/json",
+									"type": "text"
+								},
+								{
+									"key": "mapaRota",
+									"contentType": "application/pdf",
+									"type": "file",
+									"src": "postman-cloud:///1f1ec324-a7d9-44a0-8f22-9b87ab553631"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/expedicoes/{{expedicaoId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"expedicoes",
+								"{{expedicaoId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Remover expedição",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Expedição removida com sucesso\", function () {",
+									"    pm.response.to.have.status(204);",
+									"});",
+									"",
+									"if(pm.response.code === 204) {",
+									"    pm.environment.set(\"expedicaoId\", null);;",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/expedicoes/{{expedicaoId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"expedicoes",
+								"{{expedicaoId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
 		},
 		{
 			"name": "Autenticação",
