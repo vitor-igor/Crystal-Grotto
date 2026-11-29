@@ -9,6 +9,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -52,6 +55,19 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiErrorResponse> tratarArquivoMuitoGrande(
+        MaxUploadSizeExceededException exception,
+        HttpServletRequest request
+    ) {
+        return criarResposta(
+            HttpStatus.PAYLOAD_TOO_LARGE,
+            "O arquivo enviado excede o tamanho máximo permitido.",
+            request.getRequestURI(),
+            Map.of()
+        );
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> tratarValidacao(
         MethodArgumentNotValidException exception,
@@ -76,15 +92,25 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({
         IllegalArgumentException.class,
-        HttpMessageNotReadableException.class
+        HttpMessageNotReadableException.class,
+        MethodArgumentTypeMismatchException.class,
+        MissingServletRequestPartException.class
     })
     public ResponseEntity<ApiErrorResponse> tratarRequisicaoInvalida(
         Exception exception,
         HttpServletRequest request
     ) {
-        String mensagem = exception instanceof IllegalArgumentException
-            ? exception.getMessage()
-            : "O corpo da requisição possui formato ou conteúdo inválido.";
+        String mensagem;
+
+        if (exception instanceof IllegalArgumentException) {
+            mensagem = exception.getMessage();
+        } else if (exception instanceof MethodArgumentTypeMismatchException mismatch) {
+            mensagem = "Valor inválido para o parâmetro: " + mismatch.getName() + ".";
+        } else if (exception instanceof MissingServletRequestPartException) {
+            mensagem = "A requisição não contém todas as partes obrigatórias.";
+        } else {
+            mensagem = "O corpo da requisição possui formato ou conteúdo inválido.";
+        }
 
         return criarResposta(
             HttpStatus.BAD_REQUEST,
