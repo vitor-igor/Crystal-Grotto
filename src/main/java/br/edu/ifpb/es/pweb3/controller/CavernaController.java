@@ -3,6 +3,7 @@ package br.edu.ifpb.es.pweb3.controller;
 import java.net.URI;
 import java.util.Set;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -77,6 +78,7 @@ public class CavernaController {
         @ApiResponse(responseCode = "400", description = "Dados inválidos."),
         @ApiResponse(responseCode = "409", description = "Código de cadastro ambiental já utilizado.")
     })
+    @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
     public ResponseEntity<CavernaResponse> criar(
         @Valid @RequestBody CavernaRequest request
     ) {
@@ -198,6 +200,7 @@ public class CavernaController {
         @ApiResponse(responseCode = "404", description = "Caverna não encontrada."),
         @ApiResponse(responseCode = "409", description = "Código de cadastro ambiental já utilizado.")
     })
+    @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
     public ResponseEntity<CavernaResponse> atualizar(
         @Parameter(description = "Identificador da caverna.", example = "1")
         @PathVariable Long id,
@@ -219,6 +222,7 @@ public class CavernaController {
         @ApiResponse(responseCode = "404", description = "Caverna não encontrada."),
         @ApiResponse(responseCode = "409", description = "Não foi possível remover a caverna devido a restrições de integridade.")
     })
+    @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
     public ResponseEntity<Void> remover(
         @Parameter(description = "Identificador da caverna.", example = "1")
         @PathVariable Long id

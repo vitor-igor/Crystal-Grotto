@@ -7,6 +7,225 @@
 	},
 	"item": [
 		{
+			"name": "Autenticação - ADMINISTRADOR",
+			"description": "Primeiro execute o teste sem token. Depois faça login como ADMINISTRADOR e cadastre os usuários de demonstração.",
+			"item": [
+				{
+					"name": "Acessar cavernas sem token (401)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/cavernas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"cavernas"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Endpoint protegido sem token retorna 401', function () { pm.response.to.have.status(401); });",
+									"const body = pm.response.json();",
+									"pm.expect(body.status).to.eql(401);",
+									"pm.expect(body.path).to.eql('/api/cavernas');"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Login com credenciais inválidas (401)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"login\": \"usuario.inexistente\",\n  \"senha\": \"senha-incorreta\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Credenciais inválidas retornam 401', function () { pm.response.to.have.status(401); });",
+									"const body = pm.response.json();",
+									"pm.expect(body.message).to.eql('Credenciais inválidas.');"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Login como administrador",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Login do administrador respondeu 200', function () { pm.response.to.have.status(200); });",
+									"const body = pm.response.json();",
+									"pm.expect(body.accessToken).to.be.a('string').and.not.empty;",
+									"pm.environment.set('adminToken', body.accessToken);",
+									"pm.environment.set('token', body.accessToken);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"login\": \"{{adminLogin}}\",\n  \"senha\": \"{{adminPassword}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Endpoint público. Em caso de sucesso, salva accessToken na variável token do ambiente."
+					}
+				},
+				{
+					"name": "Cadastrar usuário CONSULTA (administrador)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Administrador cadastrou usuário CONSULTA', function () { pm.response.to.have.status(201); });",
+									"const body = pm.response.json();",
+									"pm.environment.set('usuarioConsultaId', body.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"login\": \"{{consultaLogin}}\",\n  \"senha\": \"{{consultaPassword}}\",\n  \"perfis\": [\"CONSULTA\"]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/usuarios",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"usuarios"
+							]
+						},
+						"description": "Requer token de ADMINISTRADOR. Cria usuário de leitura para demonstrar as regras de autorização."
+					}
+				},
+				{
+					"name": "Cadastrar usuário PESQUISADOR (administrador)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/usuarios",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"usuarios"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"login\": \"{{pesquisadorLogin}}\",\n  \"senha\": \"{{pesquisadorPassword}}\",\n  \"perfis\": [\"PESQUISADOR\"]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"description": "Executar depois do login ADMINISTRADOR. Preencha pesquisadorLogin e pesquisadorPassword no ambiente."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Administrador cadastrou usuário PESQUISADOR', function () { pm.response.to.have.status(201); });",
+									"const body = pm.response.json();",
+									"pm.environment.set('usuarioPesquisadorId', body.id);"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
 			"name": "Cavernas",
 			"item": [
 				{
@@ -1151,8 +1370,306 @@
 			]
 		},
 		{
-			"name": "Autenticação",
-			"item": []
+			"name": "Autorização - PESQUISADOR",
+			"description": "Demonstra que PESQUISADOR pode executar operações de escrita em cavernas. Execute depois de criar o usuário pelo fluxo ADMINISTRADOR.",
+			"item": [
+				{
+					"name": "Login como usuário PESQUISADOR",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"login\": \"{{pesquisadorLogin}}\",\n  \"senha\": \"{{pesquisadorPassword}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Login do PESQUISADOR respondeu 200', function () { pm.response.to.have.status(200); });",
+									"const body = pm.response.json();",
+									"pm.expect(body.accessToken).to.be.a('string').and.not.empty;",
+									"pm.environment.set('token', body.accessToken);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Criar caverna como PESQUISADOR (201)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/cavernas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"cavernas"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nomeOficial\": \"Caverna criada por PESQUISADOR\",\n  \"codCadastroAmbiental\": 9900999,\n  \"municipio\": \"João Pessoa\",\n  \"uf\": \"PB\",\n  \"coordenadaGeografica\": {\n    \"latitude\": -7.1195,\n    \"longitude\": -34.8450,\n    \"datumGeodesico\": \"SIRGAS2000\"\n  },\n  \"altitude\": 42.50,\n  \"extensaoConhecida\": 1250.00,\n  \"dataUltimaInspecao\": \"2026-11-29\",\n  \"acessoPermitido\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('PESQUISADOR pode criar cavernas', function () { pm.response.to.have.status(201); });",
+									"const body = pm.response.json();",
+									"pm.environment.set('cavernaPesquisadorId', body.id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Remover caverna criada por PESQUISADOR (204)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/cavernas/{{cavernaPesquisadorId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"cavernas",
+								"{{cavernaPesquisadorId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('PESQUISADOR pode remover cavernas', function () { pm.response.to.have.status(204); });",
+									"pm.environment.unset('cavernaPesquisadorId');"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Autorização - CONSULTA",
+			"description": "Execute depois de cadastrar o usuário CONSULTA e faça login com ele. GET deve funcionar; operações de escrita devem retornar 403.",
+			"item": [
+				{
+					"name": "Login como usuário CONSULTA",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Login do usuário CONSULTA respondeu 200', function () { pm.response.to.have.status(200); });",
+									"const body = pm.response.json();",
+									"pm.expect(body.accessToken).to.be.a('string').and.not.empty;",
+									"pm.environment.set('token', body.accessToken);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"login\": \"{{consultaLogin}}\",\n  \"senha\": \"{{consultaPassword}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Após o login, substitui a variável token pelo JWT do usuário CONSULTA."
+					}
+				},
+				{
+					"name": "Listar cavernas (CONSULTA permitido)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('CONSULTA pode listar cavernas', function () { pm.response.to.have.status(200); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/cavernas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"cavernas"
+							]
+						},
+						"description": "Execute depois do login CONSULTA. Deve retornar 200."
+					}
+				},
+				{
+					"name": "Tentar cadastrar caverna como CONSULTA (403)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/cavernas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"cavernas"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('CONSULTA não pode cadastrar cavernas', function () { pm.response.to.have.status(403); });",
+									"const body = pm.response.json();",
+									"pm.expect(body.status).to.eql(403);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Tentar cadastrar usuário (CONSULTA deve receber 403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('CONSULTA não pode cadastrar usuários', function () { pm.response.to.have.status(403); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"login\": \"bloqueado.demo\",\n  \"senha\": \"senha-forte-123\",\n  \"perfis\": [\"CONSULTA\"]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/usuarios",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"usuarios"
+							]
+						},
+						"description": "Execute com o token do usuário CONSULTA. Deve retornar 403 Forbidden."
+					}
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
 		}
 	]
 }

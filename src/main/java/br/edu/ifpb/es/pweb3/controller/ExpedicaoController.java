@@ -5,6 +5,7 @@ import java.net.URI;
 import java.time.LocalDateTime;
 import java.util.Set;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -88,6 +89,7 @@ public class ExpedicaoController {
         @ApiResponse(responseCode = "404", description = "Caverna não encontrada."),
         @ApiResponse(responseCode = "409", description = "Código de expedição já utilizado.")
     })
+    @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
     public ResponseEntity<ExpedicaoResponse> criar(
         @RequestBody(
             content = @Content(
@@ -257,6 +259,7 @@ public class ExpedicaoController {
         @ApiResponse(responseCode = "404", description = "Expedição ou caverna não encontrada."),
         @ApiResponse(responseCode = "409", description = "Código de expedição já utilizado.")
     })
+    @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
     public ResponseEntity<ExpedicaoResponse> atualizar(
         @Parameter(description = "Identificador da expedição.", example = "1")
         @PathVariable Long id,
@@ -297,6 +300,7 @@ public class ExpedicaoController {
         @ApiResponse(responseCode = "404", description = "Expedição não encontrada."),
         @ApiResponse(responseCode = "409", description = "Não foi possível remover a expedição devido a restrições de integridade.")
     })
+    @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
     public ResponseEntity<Void> remover(
         @Parameter(description = "Identificador da expedição.", example = "1")
         @PathVariable Long id
