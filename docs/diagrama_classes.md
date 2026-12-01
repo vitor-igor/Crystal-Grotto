@@ -3,6 +3,21 @@
 ```mermaid
 classDiagram
 
+    class Usuario {
+        - Long id
+        - String login
+        - String senhaHash
+        - boolean ativo
+        - Set~PerfilUsuario~ perfis
+    }
+
+    class PerfilUsuario {
+        <<enumeration>>
+        ADMINISTRADOR
+        PESQUISADOR
+        CONSULTA
+    }
+
     class Caverna {
         - Long id
         - String nomeOficial
@@ -313,6 +328,8 @@ classDiagram
         NECESSITA_CORRECOES
         EM_RASCUNHO
     }
+
+    Usuario ..> PerfilUsuario : perfis
 
     Pessoa <|-- Pesquisador
     Pessoa <|-- GuiaEspeleologia
